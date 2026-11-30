@@ -1,0 +1,2337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IntentPulse — Anticipatory Commerce</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #F7F4EC;
+      --surface: #FFFFFF;
+      --ink: #1C1917;
+      --muted: #57534E;
+      --muted-soft: #78716C;
+      --border: #EDEAE1;
+      --border-soft: #E6E0D3;
+      --divider: #F0ECE4;
+      --chip-bg: #FAF8F3;
+      --chip-border: #EAE5DA;
+      --pill-bg: #F5F1E8;
+      --tile-bg: #F4F2ED;
+      --bar-track: #ECE8DF;
+      --bar-fill: #2D2620;
+      --green-bg: #E8F3EA;
+      --green-text: #14532D;
+      --green-accent: #15803D;
+      --green-icon: #16A34A;
+      --amber-bg: #FEF3C7;
+      --amber-text: #78350F;
+      --amber-accent: #B45309;
+      --sage-bg: #E8F5E9;
+      --card-shadow: 0 10px 34px rgba(28, 25, 23, 0.05);
+      --font-sans: "Plus Jakarta Sans", "DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      font-family: var(--font-sans);
+      background-color: var(--bg);
+      color: var(--ink);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      overflow-x: hidden;
+    }
+
+    .tabular-nums, .mono {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+    }
+
+    /* Fixed Alabaster Background SVG Waves */
+    .bg-waves {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0.70;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .app-shell {
+      position: relative;
+      z-index: 10;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Sticky Top Header */
+    .topbar {
+      width: 100%;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(252, 251, 248, 0.90);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-soft);
+      box-shadow: 0 4px 20px rgba(28, 25, 23, 0.04);
+      padding: 14px 32px;
+      margin-bottom: 20px;
+    }
+
+    .topbar-inner {
+      max-width: 1160px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      position: relative;
+      min-width: 0;
+    }
+
+    .brand-lockup {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      min-width: 0;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .brand-mark {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: var(--ink);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 6px rgba(28, 25, 23, 0.14);
+      flex-shrink: 0;
+      color: var(--bg);
+    }
+
+    .brand-title {
+      font-size: 19px;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      color: var(--ink);
+      white-space: nowrap;
+    }
+
+    .brand-divider {
+      width: 1px;
+      height: 20px;
+      background: #DFDBD2;
+      flex-shrink: 0;
+    }
+
+    .brand-sub {
+      font-size: 14px;
+      font-weight: 400;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .live-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      background: var(--pill-bg);
+      border: 1px solid var(--border-soft);
+      border-radius: 9999px;
+      padding: 4px 12px;
+      color: var(--ink);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .live-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 9999px;
+      background: var(--green-accent);
+      flex-shrink: 0;
+    }
+
+    .live-pill.streaming .live-dot {
+      background: var(--green-icon);
+      animation: dotPulse 1.3s ease-in-out infinite;
+    }
+
+    .live-pill.offline .live-dot {
+      background: var(--amber-accent);
+    }
+
+    @keyframes dotPulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(1.18); }
+    }
+
+    .gate-pill-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 500;
+      color: #44403C;
+      background: var(--pill-bg);
+      border: 1px solid var(--border-soft);
+      border-radius: 9999px;
+      padding: 4px 14px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .gate-pill-btn:hover {
+      background: #ECE6D9;
+      color: var(--ink);
+    }
+
+    .gate-popover {
+      display: none;
+      position: absolute;
+      right: 0;
+      top: 42px;
+      z-index: 40;
+      width: 288px;
+      border-radius: 16px;
+      background: var(--surface);
+      border: 1px solid #E7E2D8;
+      box-shadow: 0 14px 38px rgba(28, 25, 23, 0.10);
+      padding: 16px;
+      text-align: left;
+    }
+
+    .gate-popover.open {
+      display: block;
+    }
+
+    .gate-popover-head {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink);
+      margin-bottom: 8px;
+    }
+
+    .gate-popover-body {
+      font-size: 12.5px;
+      line-height: 1.55;
+      color: var(--muted);
+      margin: 0 0 10px;
+    }
+
+    .gate-popover-foot {
+      padding-top: 8px;
+      border-top: 1px solid var(--divider);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    /* Main Container */
+    .main-wrap {
+      width: 100%;
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 8px 32px 48px;
+      min-width: 0;
+    }
+
+    /* Rounded-Pill Search & Stream Bar */
+    .search-pill-bar {
+      width: 100%;
+      background: var(--surface);
+      border-radius: 9999px;
+      border: 1px solid #EAE5DC;
+      box-shadow: 0 8px 28px rgba(28, 25, 23, 0.055);
+      padding: 8px 16px 8px 20px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+      transition: border-color 0.15s ease;
+    }
+
+    .search-pill-bar:focus-within {
+      border-color: #D2CCC0;
+    }
+
+    .search-icon {
+      width: 18px;
+      height: 18px;
+      color: var(--muted-soft);
+      flex-shrink: 0;
+    }
+
+    .query-input {
+      flex: 1;
+      min-width: 0;
+      border: none;
+      outline: none;
+      background: transparent;
+      font-family: var(--font-sans);
+      font-size: 15.5px;
+      color: var(--ink);
+      padding: 6px 0;
+    }
+
+    .query-input::placeholder {
+      color: #A8A29E;
+    }
+
+    .bar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .pill-btn {
+      font-family: var(--font-sans);
+      font-size: 13.5px;
+      font-weight: 500;
+      border-radius: 9999px;
+      border: 1px solid #E5E0D5;
+      background: #FAF8F4;
+      color: var(--ink);
+      padding: 8px 14px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
+    }
+
+    .pill-btn:hover:not(:disabled) {
+      background: #F2EFE8;
+    }
+
+    .pill-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .pill-btn-icon {
+      width: 36px;
+      height: 36px;
+      padding: 0;
+    }
+
+    .pill-btn-ink {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: #FFFFFF;
+      padding: 8px 18px;
+      box-shadow: 0 1px 2px rgba(28, 25, 23, 0.12);
+    }
+
+    .pill-btn-ink:hover:not(:disabled) {
+      background: #292524;
+      border-color: #292524;
+    }
+
+    .pill-btn.listening {
+      background: #FEF2F2;
+      border-color: #FECACA;
+      color: #B91C1C;
+    }
+
+    .mic-dot {
+      display: none;
+      width: 7px;
+      height: 7px;
+      border-radius: 9999px;
+      background: #DC2626;
+    }
+
+    .pill-btn.listening .mic-dot {
+      display: inline-block;
+      animation: dotPulse 1.1s ease-in-out infinite;
+    }
+
+    .pill-btn.listening .mic-svg {
+      display: none;
+    }
+
+    /* Preset & Speed Row */
+    .presets-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 16px 0 12px;
+      min-width: 0;
+    }
+
+    .preset-pills {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .preset-pill {
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 500;
+      padding: 6px 16px;
+      border-radius: 9999px;
+      border: 1px solid #E7E2D8;
+      background: rgba(255, 255, 255, 0.85);
+      color: #44403C;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+
+    .preset-pill:hover {
+      background: var(--surface);
+      border-color: #D6D0C4;
+      color: var(--ink);
+    }
+
+    .preset-pill.active {
+      background: var(--surface);
+      border-color: #D6D0C4;
+      color: var(--ink);
+      box-shadow: 0 2px 8px rgba(28, 25, 23, 0.06);
+    }
+
+    .cadence-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      flex-shrink: 0;
+    }
+
+    .cadence-btn {
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 500;
+      padding: 4px 12px;
+      border-radius: 9999px;
+      border: none;
+      background: transparent;
+      color: #6B655E;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .cadence-btn:hover {
+      color: var(--ink);
+    }
+
+    .cadence-btn.active {
+      background: #ECE6DA;
+      color: var(--ink);
+      font-weight: 600;
+    }
+
+    .cadence-sep {
+      color: #B8B1A6;
+      user-select: none;
+    }
+
+    /* Live Streamed Token Line */
+    .utterance-wrap {
+      min-height: 38px;
+      padding: 6px 0 16px;
+      display: flex;
+      align-items: center;
+      min-width: 0;
+    }
+
+    .utterance-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 4px 7px;
+      font-size: 17px;
+      line-height: 1.65;
+      letter-spacing: -0.01em;
+      color: #292524;
+      min-width: 0;
+    }
+
+    .utterance-placeholder {
+      font-size: 15px;
+      color: #8C857B;
+      margin: 0;
+    }
+
+    .utterance-placeholder strong {
+      font-weight: 500;
+      color: var(--ink);
+    }
+
+    .u-word {
+      display: inline-block;
+      font-weight: 400;
+    }
+
+    .u-word.latest {
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .u-word.repair {
+      background: var(--amber-bg);
+      color: var(--amber-accent);
+      padding: 0 6px;
+      border-radius: 6px;
+      font-weight: 600;
+    }
+
+    .u-word.committed-tok {
+      background: var(--sage-bg);
+      color: var(--green-text);
+      padding: 0 7px;
+      border-radius: 6px;
+      font-weight: 600;
+    }
+
+    .commit-inline-tag {
+      display: inline-flex;
+      align-items: center;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--green-text);
+      background: var(--sage-bg);
+      border: 1px solid #C8E6C9;
+      border-radius: 9999px;
+      padding: 1px 9px;
+      line-height: 1.45;
+      vertical-align: middle;
+      white-space: nowrap;
+    }
+
+    /* 2-Column Main Grid */
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: 1.22fr 1fr;
+      gap: 24px;
+      align-items: start;
+      min-width: 0;
+    }
+
+    .studio-card {
+      background: var(--surface);
+      border-radius: 24px;
+      padding: 28px;
+      border: 1px solid var(--border);
+      box-shadow: var(--card-shadow);
+      min-width: 0;
+    }
+
+    /* Left Card: Product Match Card */
+    .spotlight-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 360px;
+      transition: border-color 0.2s ease;
+    }
+
+    .spotlight-card.holding-repair {
+      border-color: #F59E0B;
+    }
+
+    .waiting-view {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 14px;
+      padding: 40px 20px;
+      color: var(--muted-soft);
+    }
+
+    .waiting-icon {
+      width: 40px;
+      height: 40px;
+      color: #A8A29E;
+    }
+
+    .waiting-copy {
+      margin: 0;
+      font-size: 14.5px;
+      line-height: 1.55;
+      max-width: 370px;
+      color: var(--muted);
+    }
+
+    .spotlight-card.holding-repair .waiting-copy {
+      color: var(--amber-accent);
+      font-weight: 500;
+    }
+
+    .product-view {
+      display: none;
+      flex-direction: column;
+      min-width: 0;
+      animation: cardIn 200ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .product-view.visible {
+      display: flex;
+    }
+
+    @keyframes cardIn {
+      from { opacity: 0; transform: translateY(5px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .product-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 24px;
+      flex-wrap: wrap;
+      min-width: 0;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 14px;
+      border-radius: 9999px;
+      font-size: 13px;
+      font-weight: 500;
+      background: var(--green-bg);
+      color: var(--green-text);
+      white-space: nowrap;
+    }
+
+    .status-pill.finish-mode {
+      background: #F7F1E3;
+      color: var(--amber-text);
+    }
+
+    .status-pill.neutral-mode {
+      background: #F4F1EA;
+      color: #44403C;
+    }
+
+    .sku-pill {
+      background: #F4F1EA;
+      color: #44403C;
+      padding: 6px 14px;
+      border-radius: 9999px;
+      font-size: 12.5px;
+      font-weight: 500;
+      white-space: nowrap;
+    }
+
+    .product-split {
+      display: flex;
+      align-items: flex-start;
+      gap: 24px;
+      min-width: 0;
+    }
+
+    .product-visual {
+      position: relative;
+      width: 208px;
+      height: 208px;
+      border-radius: 18px;
+      background: var(--tile-bg);
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .visual-swatch {
+      position: absolute;
+      bottom: 12px;
+      right: 12px;
+      width: 14px;
+      height: 14px;
+      border-radius: 9999px;
+      border: 1.5px solid rgba(255, 255, 255, 0.85);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.14);
+    }
+
+    .product-copy {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .product-eyebrow {
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin: 0 0 6px;
+    }
+
+    .product-title {
+      font-size: 23px;
+      font-weight: 700;
+      color: var(--ink);
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+      margin: 0 0 10px;
+      overflow-wrap: break-word;
+    }
+
+    .product-price {
+      font-size: 29px;
+      font-weight: 700;
+      color: var(--ink);
+      letter-spacing: -0.02em;
+      margin: 0 0 16px;
+      line-height: 1.1;
+    }
+
+    .spec-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 20px;
+      min-width: 0;
+    }
+
+    .spec-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: #F5F2EB;
+      border: 1px solid #E7E2D8;
+      border-radius: 9999px;
+      padding: 6px 14px;
+      font-size: 13.5px;
+      font-weight: 500;
+      color: var(--ink);
+      white-space: nowrap;
+    }
+
+    .spec-dot {
+      width: 13px;
+      height: 13px;
+      border-radius: 9999px;
+      border: 1px solid rgba(0, 0, 0, 0.12);
+      flex-shrink: 0;
+    }
+
+    .product-desc-wrap {
+      border-top: 1px solid #EFECE4;
+      padding-top: 16px;
+    }
+
+    .product-desc {
+      margin: 0;
+      font-size: 14px;
+      color: var(--muted);
+      line-height: 1.55;
+    }
+
+    /* Right Card: Extracted Intent Card */
+    .intent-card {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .intent-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .intent-header h2 {
+      margin: 0;
+      font-size: 13.5px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--ink);
+    }
+
+    .intent-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 24px;
+      min-width: 0;
+    }
+
+    .intent-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--chip-bg);
+      border: 1px solid var(--chip-border);
+      border-radius: 9999px;
+      padding: 6px 14px;
+      font-size: 13px;
+      transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+    }
+
+    .intent-chip.rollback {
+      background: var(--amber-bg);
+      border-color: #F59E0B;
+    }
+
+    .intent-k {
+      color: var(--muted);
+      font-weight: 400;
+    }
+
+    .intent-v {
+      color: var(--ink);
+      font-weight: 600;
+    }
+
+    .intent-chip.rollback .intent-v {
+      color: var(--amber-accent);
+    }
+
+    .intent-v del {
+      opacity: 0.65;
+      margin-right: 4px;
+    }
+
+    .intent-section {
+      padding: 16px 0;
+      border-bottom: 1px solid var(--divider);
+      min-width: 0;
+    }
+
+    .intent-section.first {
+      padding-top: 0;
+    }
+
+    .sec-top {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 8px;
+      min-width: 0;
+    }
+
+    .sec-top-conf {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 8px;
+      min-width: 0;
+    }
+
+    .sec-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      min-width: 0;
+    }
+
+    .sec-label {
+      font-size: 11.5px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .sec-num {
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--ink);
+      line-height: 1;
+      flex-shrink: 0;
+    }
+
+    .gate-status-inline {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--amber-accent);
+    }
+
+    .gate-status-inline.idle {
+      display: none;
+    }
+
+    .gate-status-inline.committed {
+      color: #166534;
+    }
+
+    .gate-status-inline.hold {
+      color: var(--amber-accent);
+    }
+
+    .gate-status-inline.nomatch {
+      color: var(--muted-soft);
+    }
+
+    .bar-track {
+      position: relative;
+      height: 6px;
+      width: 100%;
+      background: var(--bar-track);
+      border-radius: 9999px;
+      margin-bottom: 8px;
+    }
+
+    .bar-track-conf {
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      background: var(--bar-fill);
+      border-radius: 9999px;
+      transition: width 0.2s ease, background-color 0.2s ease;
+    }
+
+    .bar-fill.passed {
+      background: var(--green-accent);
+    }
+
+    .funnel-dot {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 8px;
+      height: 8px;
+      border-radius: 9999px;
+      background: var(--ink);
+      transition: left 0.2s ease;
+      pointer-events: none;
+    }
+
+    .gate-tick {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 92%;
+      width: 2px;
+      background: #A8A29E;
+      pointer-events: none;
+    }
+
+    .bar-caption {
+      font-size: 12.5px;
+      color: var(--muted);
+      margin: 0;
+    }
+
+    .conf-axis {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11.5px;
+    }
+
+    .conf-axis-left {
+      color: var(--muted);
+    }
+
+    .conf-axis-right {
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    /* 3-Column Counter Strip */
+    .counters-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      padding: 16px 0;
+      border-bottom: 1px solid var(--divider);
+    }
+
+    .counter-col {
+      min-width: 0;
+    }
+
+    .counter-col:nth-child(1) {
+      padding-right: 12px;
+    }
+
+    .counter-col:nth-child(2) {
+      padding: 0 16px;
+      border-left: 1px solid var(--divider);
+      border-right: 1px solid var(--divider);
+    }
+
+    .counter-col:nth-child(3) {
+      padding-left: 16px;
+    }
+
+    .counter-val {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--ink);
+      line-height: 1.25;
+    }
+
+    .counter-val.emerald {
+      color: var(--green-accent);
+    }
+
+    .counter-lbl {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    /* Decision Trace Drawer */
+    .trace-details {
+      padding-top: 14px;
+      min-width: 0;
+    }
+
+    .trace-details summary {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13.5px;
+      font-weight: 500;
+      color: #292524;
+      cursor: pointer;
+      user-select: none;
+      list-style: none;
+    }
+
+    .trace-details summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .trace-chevron {
+      width: 16px;
+      height: 16px;
+      color: var(--muted);
+      transition: transform 0.15s ease;
+    }
+
+    .trace-details[open] .trace-chevron {
+      transform: rotate(90deg);
+    }
+
+    .trace-details summary:hover {
+      color: var(--ink);
+    }
+
+    .trace-list {
+      margin-top: 12px;
+      max-height: 224px;
+      overflow-y: auto;
+      border-radius: 12px;
+      border: 1px solid #EDE8DE;
+      background: #FAF8F4;
+    }
+
+    .trace-empty {
+      padding: 12px;
+      font-size: 12.5px;
+      color: var(--muted-soft);
+    }
+
+    .trace-row {
+      padding: 10px 14px;
+      font-size: 12px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      border-bottom: 1px solid #EFECE4;
+    }
+
+    .trace-row:last-child {
+      border-bottom: none;
+    }
+
+    .trace-row-left {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .trace-row-tokline {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .trace-idx {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--muted-soft);
+    }
+
+    .trace-tok {
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .trace-action {
+      margin: 2px 0 0;
+      color: var(--muted);
+      line-height: 1.35;
+    }
+
+    .trace-row.commit .trace-action {
+      color: var(--green-accent);
+      font-weight: 600;
+    }
+
+    .trace-row.hold .trace-action {
+      color: var(--amber-accent);
+      font-weight: 500;
+    }
+
+    .trace-row-right {
+      text-align: right;
+      flex-shrink: 0;
+    }
+
+    .trace-conf {
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .trace-n {
+      font-size: 11px;
+      color: var(--muted-soft);
+    }
+
+    /* Responsive Stack < 960px */
+    @media (max-width: 960px) {
+      .topbar {
+        padding: 12px 20px;
+      }
+      .main-wrap {
+        padding: 8px 20px 40px;
+      }
+      .dashboard-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 720px) {
+      .brand-divider, .brand-sub, .gate-pill-btn {
+        display: none;
+      }
+      .search-pill-bar {
+        border-radius: 20px;
+        flex-wrap: wrap;
+        padding: 10px 14px;
+      }
+      .query-input {
+        min-width: calc(100% - 34px);
+      }
+      .bar-actions {
+        width: 100%;
+        justify-content: flex-end;
+      }
+      .product-split {
+        flex-direction: column;
+      }
+      .product-visual {
+        width: 100%;
+        height: 200px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Background SVG Alabaster Wave Layer -->
+  <svg aria-hidden="true" class="bg-waves" viewBox="0 0 1440 900" preserveAspectRatio="none">
+    <path d="M0,120 C360,260 720,40 1440,180 L1440,0 L0,0 Z" fill="#EFE9DC" opacity="0.45" />
+    <path d="M0,740 C380,620 920,860 1440,680 L1440,900 L0,900 Z" fill="#EFE9DC" opacity="0.65" />
+    <path d="M-60,820 C420,660 880,820 1500,540 L1500,900 L-60,900 Z" fill="#EAE3D3" opacity="0.4" />
+  </svg>
+
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="topbar-inner" id="headerContainer">
+        <div class="brand-lockup">
+          <div class="brand-group">
+            <span class="brand-mark" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 12h3.5l2.2-5.5 3.6 11 2.7-7 1.8 1.5H21" />
+              </svg>
+            </span>
+            <span class="brand-title">IntentPulse</span>
+          </div>
+          <span class="brand-divider" aria-hidden="true"></span>
+          <span class="brand-sub">Anticipatory Commerce</span>
+        </div>
+
+        <div class="header-right">
+          <span class="live-pill" id="liveIndicator">
+            <span class="live-dot" aria-hidden="true"></span>
+            <span id="liveText">Live</span>
+          </span>
+
+          <button type="button" class="gate-pill-btn tabular-nums" id="gatePolicyBtn">
+            <span>Risk-Aware Gate</span>
+            <span aria-hidden="true">·</span>
+            <span>1,074 SKUs</span>
+          </button>
+        </div>
+
+        <div class="gate-popover" id="gatePolicyPopover">
+          <div class="gate-popover-head">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#15803D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"></path>
+              <path d="m9 12 2 2 4-4"></path>
+            </svg>
+            <span>Risk-Aware Gate Policy</span>
+          </div>
+          <p class="gate-popover-body">
+            Early commit triggers automatically when token stability confidence reaches <strong class="tabular-nums" style="color:#1C1917;">92%</strong> without repair or ambiguity markers.
+          </p>
+          <div class="gate-popover-foot tabular-nums">
+            <span>Indexed Catalog</span>
+            <strong style="color:#1C1917;">1,074 SKUs</strong>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="main-wrap">
+      <!-- Search & Stream Pill Bar -->
+      <form class="search-pill-bar" onsubmit="event.preventDefault(); document.getElementById('streamBtn').click();">
+        <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="11" cy="11" r="7"></circle>
+          <path d="M20 20l-3.5-3.5"></path>
+        </svg>
+
+        <input id="queryInput" class="query-input" type="text" autocomplete="off"
+               placeholder="Type or stream a shopping query..." aria-label="Anticipatory search query" />
+
+        <div class="bar-actions">
+          <button id="micBtn" type="button" class="pill-btn" title="Dictate query with microphone">
+            <span class="mic-dot" aria-hidden="true"></span>
+            <svg class="mic-svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="9" y="2" width="6" height="11" rx="3"></rect>
+              <path d="M5 10a7 7 0 0 0 14 0"></path>
+              <line x1="12" y1="17" x2="12" y2="22"></line>
+            </svg>
+            <span id="micLabel">Mic</span>
+          </button>
+
+          <button id="stepBtn" type="button" class="pill-btn tabular-nums" title="Advance stream by 1 word">+1 Word</button>
+
+          <button id="resetBtn" type="button" class="pill-btn pill-btn-icon" aria-label="Reset stream" title="Reset stream">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path>
+              <path d="M3 3v5h5"></path>
+            </svg>
+          </button>
+
+          <button id="streamBtn" type="submit" class="pill-btn pill-btn-ink">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <polygon points="6,4 20,12 6,20"></polygon>
+            </svg>
+            <span>Stream</span>
+          </button>
+        </div>
+      </form>
+
+      <!-- Preset Scenario Tabs & Speed Controls -->
+      <div class="presets-bar">
+        <div class="preset-pills" id="presetPills">
+          <button type="button" class="preset-pill" data-idx="0" onclick="selectPreset(0)">Plain Early Commit</button>
+          <button type="button" class="preset-pill" data-idx="1" onclick="selectPreset(1)">Self-Correction</button>
+          <button type="button" class="preset-pill" data-idx="2" onclick="selectPreset(2)">Hinglish</button>
+          <button type="button" class="preset-pill" data-idx="3" onclick="selectPreset(3)">Unseen Word</button>
+        </div>
+
+        <div class="cadence-group" id="cadenceControl" aria-label="Stream cadence">
+          <button type="button" class="cadence-btn" data-ms="450">Slow</button>
+          <span class="cadence-sep" aria-hidden="true">·</span>
+          <button type="button" class="cadence-btn active" data-ms="240">Normal</button>
+          <span class="cadence-sep" aria-hidden="true">·</span>
+          <button type="button" class="cadence-btn" data-ms="100">Fast</button>
+        </div>
+      </div>
+
+      <!-- Live Streamed Token Line -->
+      <div class="utterance-wrap">
+        <div class="utterance-strip" id="utteranceStrip" aria-live="polite">
+          <p class="utterance-placeholder">
+            Pick a scenario or type — press <strong>Stream</strong> or <strong>+1 Word</strong> to evaluate token by token.
+          </p>
+        </div>
+      </div>
+
+      <!-- Main 2-Column Dashboard Grid -->
+      <div class="dashboard-grid">
+        <!-- Left Card: Matched Product Card -->
+        <section aria-label="Matched Product" class="studio-card spotlight-card" id="spotlightCard">
+          <!-- Waiting / Hold / No-Match Empty View -->
+          <div class="waiting-view" id="waitingView">
+            <span class="status-pill neutral-mode" id="waitingBadge" style="display: none;"></span>
+            <svg class="waiting-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="m7.5 4.27 9 5.15"></path>
+              <path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"></path>
+              <path d="m3.3 7 8.7 5 8.7-5"></path>
+              <path d="M12 22V12"></path>
+            </svg>
+            <p class="waiting-copy" id="waitingCopy">
+              Start typing or pick a scenario — the product appears before you finish.
+            </p>
+          </div>
+
+          <!-- Committed / Verified Product View -->
+          <div class="product-view" id="productView">
+            <div class="product-top-row">
+              <div class="status-pill" id="productStatusPill">
+                <span id="productStatusIcon" style="display:inline-flex;">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#166534" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <path d="m9 12 2 2 4-4"></path>
+                  </svg>
+                </span>
+                <span id="productStatusText">Committed at word 0 · 0 words early</span>
+              </div>
+
+              <span class="sku-pill tabular-nums" id="productSku">P0000</span>
+            </div>
+
+            <div class="product-split">
+              <div class="product-visual" id="productVisual">
+                <span id="productSvgHost"></span>
+                <span class="visual-swatch" id="visualSwatch"></span>
+              </div>
+
+              <div class="product-copy">
+                <p class="product-eyebrow" id="productBrand">BRAND</p>
+                <h2 class="product-title" id="productTitle">Product Title</h2>
+                <p class="product-price tabular-nums" id="productPrice">₹0</p>
+
+                <div class="spec-row">
+                  <span class="spec-pill" id="specColourPill">
+                    <span class="spec-dot" id="specColourDot"></span>
+                    <span id="specColourText">Colour</span>
+                  </span>
+                  <span class="spec-pill tabular-nums" id="specSizePill">Size —</span>
+                </div>
+
+                <div class="product-desc-wrap">
+                  <p class="product-desc" id="productDesc"></p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Right Card: Extracted Intent & Gate Telemetry -->
+        <section aria-label="Extracted Intent &amp; Gate Telemetry" class="studio-card intent-card">
+          <div class="intent-header">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1C1917" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="10"></circle>
+              <circle cx="12" cy="12" r="6"></circle>
+              <circle cx="12" cy="12" r="2"></circle>
+            </svg>
+            <h2>EXTRACTED INTENT</h2>
+          </div>
+
+          <div class="intent-chips">
+            <div class="intent-chip" id="chip_category"><span class="intent-k">Category</span><span class="intent-v" id="val_category">—</span></div>
+            <div class="intent-chip" id="chip_colour"><span class="intent-k">Colour</span><span class="intent-v" id="val_colour">—</span></div>
+            <div class="intent-chip" id="chip_size"><span class="intent-k">Size</span><span class="intent-v" id="val_size">—</span></div>
+            <div class="intent-chip" id="chip_brand"><span class="intent-k">Brand</span><span class="intent-v" id="val_brand">—</span></div>
+            <div class="intent-chip" id="chip_max_price"><span class="intent-k">Budget</span><span class="intent-v" id="val_max_price">—</span></div>
+          </div>
+
+          <!-- Estimated Matches (N̂) -->
+          <div class="intent-section first">
+            <div class="sec-top">
+              <span class="sec-label">ESTIMATED MATCHES (N̂)</span>
+              <span class="sec-num tabular-nums" id="nHatNum">1,074</span>
+            </div>
+
+            <div class="bar-track">
+              <div class="bar-fill" id="funnelBar" style="width: 100%;"></div>
+              <span class="funnel-dot" id="funnelDot" style="left: calc(100% - 4px);"></span>
+            </div>
+
+            <p class="bar-caption tabular-nums" id="funnelCaption">System-R marginal estimate · 0 total searches</p>
+          </div>
+
+          <!-- Stability Confidence -->
+          <div class="intent-section">
+            <div class="sec-top-conf">
+              <div class="sec-left">
+                <span class="sec-label">STABILITY CONFIDENCE</span>
+                <span class="gate-status-inline idle" id="gateStatusWrap">
+                  <span id="gateIconHost" style="display:inline-flex;"></span>
+                  <span id="gateStateText">Ready</span>
+                </span>
+              </div>
+              <span class="sec-num tabular-nums" id="confNum">0%</span>
+            </div>
+
+            <div class="bar-track bar-track-conf">
+              <div class="bar-fill" id="confBar" style="width: 0%;"></div>
+              <div class="gate-tick" aria-hidden="true"></div>
+            </div>
+
+            <div class="conf-axis tabular-nums">
+              <span class="conf-axis-left">0%</span>
+              <span class="conf-axis-right">Gate 92%</span>
+            </div>
+          </div>
+
+          <!-- 3-Column Counters -->
+          <div class="counters-grid">
+            <div class="counter-col">
+              <div class="counter-val tabular-nums" id="statSearches">0</div>
+              <div class="counter-lbl">Searches</div>
+            </div>
+            <div class="counter-col">
+              <div class="counter-val tabular-nums" id="statWords">0</div>
+              <div class="counter-lbl">Words</div>
+            </div>
+            <div class="counter-col">
+              <div class="counter-val emerald tabular-nums" id="statSaved">0</div>
+              <div class="counter-lbl">Early Saved</div>
+            </div>
+          </div>
+
+          <!-- Expandable Decision Trace -->
+          <details class="trace-details" id="traceDetails">
+            <summary>
+              <svg class="trace-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="9 18 15 12 9 6"></polyline>
+              </svg>
+              <span>View decision trace</span>
+            </summary>
+            <div class="trace-list" id="traceLog">
+              <div class="trace-empty" id="traceEmpty">Start streaming or step +1 Word to inspect token-level gate decisions.</div>
+            </div>
+          </details>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    const SCENARIOS = [
+      "Loomsy maroon dress size M, for under two thousand as a gift",
+      "I need size 7 Strydo slides in navy, within Rs. 1500, no, change that to Urbanyx for the gym",
+      "bhaiya, dikhao olive Urbanyx jacket size S dhai hazaar tak chahiye please",
+      "hi i want maroon hoody M size of Pacevo under 1500 please"
+    ];
+
+    const REPAIR_CUES = new Set([
+      "oops", "sorry", "no", "change", "wait", "meant", "mean", "actually",
+      "make", "rather", "nahi", "matlab", "ruko", "instead", "never", "scratch",
+      "forget", "not", "without", "avoid", "balki", "galat"
+    ]);
+
+    const COLOUR_HEX = {
+      beige: "#D6CFC2",
+      black: "#18181A",
+      blue: "#2563EB",
+      brown: "#7C4A2D",
+      gold: "#C89B3C",
+      green: "#15803D",
+      grey: "#6B7280",
+      gray: "#6B7280",
+      maroon: "#7F1D1D",
+      navy: "#1E3A8A",
+      olive: "#556B2F",
+      pink: "#DB2777",
+      red: "#DC2626",
+      silver: "#9CA3AF",
+      tan: "#C29B61",
+      white: "#FFFFFF",
+      yellow: "#D97706"
+    };
+
+    const LOG_1075 = Math.log10(1075);
+
+    const ICON_CHECK_LG = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#166534" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="m9 12 2 2 4-4"></path></svg>';
+    const ICON_CLOCK_LG = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#B45309" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>';
+    const ICON_CHECK_SM = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#16A34A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="m9 12 2 2 4-4"></path></svg>';
+    const ICON_CLOCK_SM = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#D97706" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>';
+    const ICON_ALERT_SM = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#78716C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>';
+
+    // Gate Policy Popover
+    const gatePolicyBtn = document.getElementById("gatePolicyBtn");
+    const gatePolicyPopover = document.getElementById("gatePolicyPopover");
+    const headerContainer = document.getElementById("headerContainer");
+    if (gatePolicyBtn && gatePolicyPopover) {
+      gatePolicyBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        gatePolicyPopover.classList.toggle("open");
+      });
+      document.addEventListener("mousedown", (e) => {
+        if (!headerContainer.contains(e.target)) {
+          gatePolicyPopover.classList.remove("open");
+        }
+      });
+    }
+
+    const wsProto = location.protocol === "https:" ? "wss:" : "ws:";
+    const wsHost = location.host || "127.0.0.1:8000";
+    let ws = null;
+    let reconnectTimer = null;
+
+    let speedMs = 240;
+    let streamTimer = null;
+    let streamWords = [];
+    let cursorIdx = 0;
+    let mode = "idle";
+    let finishedSent = false;
+    let typedWordsSent = [];
+    let commitWordIdx = null;
+    let committedProduct = null;
+    let prevFilters = {};
+    let rollbackTimers = {};
+    let isRecording = false;
+    let sentSpeechWords = [];
+
+    const queryInput = document.getElementById("queryInput");
+    const liveIndicator = document.getElementById("liveIndicator");
+    const liveText = document.getElementById("liveText");
+
+    function setLiveStreaming(streaming) {
+      if (liveIndicator.classList.contains("offline")) return;
+      liveIndicator.className = streaming ? "live-pill streaming" : "live-pill";
+    }
+
+    function connectWS() {
+      if (ws && (ws.readyState === WebSocket.OPEN || ws.readyState === WebSocket.CONNECTING)) return;
+      ws = new WebSocket(`${wsProto}//${wsHost}/ws`);
+
+      ws.onopen = () => {
+        liveIndicator.className = "live-pill";
+        liveText.textContent = "Live";
+        if (reconnectTimer) { clearTimeout(reconnectTimer); reconnectTimer = null; }
+      };
+
+      ws.onclose = () => {
+        liveIndicator.className = "live-pill offline";
+        liveText.textContent = "Reconnecting";
+        if (!reconnectTimer) reconnectTimer = setTimeout(connectWS, 1500);
+      };
+
+      ws.onerror = () => {
+        liveIndicator.className = "live-pill offline";
+        liveText.textContent = "Reconnecting";
+      };
+
+      ws.onmessage = (ev) => {
+        const msg = JSON.parse(ev.data);
+        if (msg.event === "observe") handleObserve(msg);
+        else if (msg.event === "finish") handleFinish(msg);
+      };
+    }
+
+    function sendWS(payload) {
+      if (ws && ws.readyState === WebSocket.OPEN) {
+        ws.send(JSON.stringify(payload));
+      }
+    }
+
+    function esc(s) {
+      return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    }
+
+    function clearTimer() {
+      if (streamTimer) { clearInterval(streamTimer); streamTimer = null; }
+      setLiveStreaming(false);
+    }
+
+    function stopMic() {
+      if (window._stopMicSession) window._stopMicSession();
+    }
+
+    function categorySilhouetteSvg(category, accentHex) {
+      const c = String(category || "").toLowerCase();
+      const fillTint = accentHex === "#FFFFFF" ? "#FFFFFF" : accentHex;
+      const fillOpacity = accentHex === "#FFFFFF" ? "0.95" : "0.18";
+      const s = 'stroke="#1C1917" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"';
+
+      if (c === "running shoes" || c === "sneakers") {
+        return `<svg width="112" height="112" viewBox="0 0 64 64" fill="none">
+          <path d="M10 38c0-6 2-12 6-14l8 6c4 3 10 3 15 1l4-2c6 3 12 6 13 11v4H10v-6z" fill="${fillTint}" fill-opacity="${fillOpacity}" ${s}/>
+          <path d="M8 44h48v4a3 3 0 0 1-3 3H11a3 3 0 0 1-3-3v-4z" fill="#FFFFFF" ${s}/>
+          <path d="M29 31l4-4M34 33l4-4" ${s}/>
+        </svg>`;
+      }
+      if (c === "sandals") {
+        return `<svg width="112" height="112" viewBox="0 0 64 64" fill="none">
+          <path d="M10 42h44a3 3 0 0 1 0 6H12a3 3 0 0 1-2-6z" fill="#FFFFFF" ${s}/>
+          <path d="M18 42c2-9 8-12 16-8l12 8M28 42c2-7 6-9 10-7" fill="${fillTint}" fill-opacity="${fillOpacity}" ${s}/>
+        </svg>`;
+      }
+      if (c === "hoodies") {
+        return `<svg width="112" height="112" viewBox="0 0 64 64" fill="none">
+          <path d="M22 14c0-4 4-7 10-7s10 3 10 7l10 6 4 17-7 2-3-11v24H18V28l-3 11-7-2 4-17 10-6z" fill="${fillTint}" fill-opacity="${fillOpacity}" ${s}/>
+          <path d="M23 14c2 5 6 7 9 7s7-2 9-7M28 21v7M36 21v7M23 41h18l2 7H21l2-7z" ${s}/>
+        </svg>`;
+      }
+      if (c === "jackets") {
+        return `<svg width="112" height="112" viewBox="0 0 64 64" fill="none">
+          <path d="M23 10l9 5 9-5 11 8 4 20-7 2-3-12v25H18V28l-3 12-7-2 4-20 11-8z" fill="${fillTint}" fill-opacity="${fillOpacity}" ${s}/>
+          <line x1="32" y1="15" x2="32" y2="53" ${s}/>
+          <path d="M24 12l4 7M40 12l-4 7" ${s}/>
+        </svg>`;
+      }
+      if (c === "t-shirts" || c === "shirts" || c === "kurtas") {
+        const hemY = c === "kurtas" ? 56 : 51;
+        return `<svg width="112" height="112" viewBox="0 0 64 64" fill="none">
+          <path d="M22 12c3 4 17 4 20 0l12 8-5 11-6-3v${hemY - 28}H21V28l-6 3-5-11 12-8z" fill="${fillTint}" fill-opacity="${fillOpacity}" ${s}/>
+          ${c === "shirts" || c === "kurtas" ? `<line x1="32" y1="15" x2="32" y2="${c === "shirts" ? 51 : 34}" ${s}/>` : ""}
+        </svg>`;
+      }
+      if (c === "dresses") {
+        return `<svg width="112" height="112" viewBox="0 0 64 64" fill="none">
+          <path d="M23 10l3 10 6 2 6-2 3-10 5 5-5 13 8 24H15l8-24-5-13 5-5z" fill="${fillTint}" fill-opacity="${fillOpacity}" ${s}/>
+          <line x1="22" y1="28" x2="42" y2="28" ${s}/>
+        </svg>`;
+      }
+      if (c === "jeans" || c === "track pants") {
+        return `<svg width="112" height="112" viewBox="0 0 64 64" fill="none">
+          <path d="M20 11h24l4 42h-11l-5-26-5 26H16l4-42z" fill="${fillTint}" fill-opacity="${fillOpacity}" ${s}/>
+          <line x1="20" y1="17" x2="44" y2="17" ${s}/>
+        </svg>`;
+      }
+      if (c === "watches") {
+        return `<svg width="112" height="112" viewBox="0 0 64 64" fill="none">
+          <rect x="25" y="7" width="14" height="12" rx="2" fill="${fillTint}" fill-opacity="${fillOpacity}" ${s}/>
+          <rect x="25" y="45" width="14" height="12" rx="2" fill="${fillTint}" fill-opacity="${fillOpacity}" ${s}/>
+          <circle cx="32" cy="32" r="14" fill="#FFFFFF" ${s}/>
+          <circle cx="32" cy="32" r="10.5" fill="${fillTint}" fill-opacity="${fillOpacity}" stroke="none"/>
+          <path d="M32 25v7l5 3" ${s}/>
+        </svg>`;
+      }
+      if (c === "backpacks") {
+        return `<svg width="112" height="112" viewBox="0 0 64 64" fill="none">
+          <path d="M25 14a7 7 0 0 1 14 0" ${s}/>
+          <rect x="16" y="16" width="32" height="36" rx="8" fill="${fillTint}" fill-opacity="${fillOpacity}" ${s}/>
+          <rect x="21" y="32" width="22" height="14" rx="4" fill="#FFFFFF" ${s}/>
+          <line x1="21" y1="36" x2="43" y2="36" ${s}/>
+        </svg>`;
+      }
+      if (c === "headphones") {
+        return `<svg width="112" height="112" viewBox="0 0 64 64" fill="none">
+          <path d="M14 34v-4a18 18 0 0 1 36 0v4" ${s}/>
+          <rect x="11" y="33" width="9" height="17" rx="4.5" fill="${fillTint}" fill-opacity="${fillOpacity}" ${s}/>
+          <rect x="44" y="33" width="9" height="17" rx="4.5" fill="${fillTint}" fill-opacity="${fillOpacity}" ${s}/>
+        </svg>`;
+      }
+      if (c === "caps") {
+        return `<svg width="112" height="112" viewBox="0 0 64 64" fill="none">
+          <path d="M13 37a18 18 0 0 1 36 0H13z" fill="${fillTint}" fill-opacity="${fillOpacity}" ${s}/>
+          <path d="M13 37h43c-1 5-6 7-14 6H13v-6z" fill="${fillTint}" fill-opacity="${fillOpacity}" ${s}/>
+        </svg>`;
+      }
+      return `<svg width="112" height="112" viewBox="0 0 64 64" fill="none">
+        <rect x="11" y="18" width="42" height="28" rx="5" fill="${fillTint}" fill-opacity="${fillOpacity}" ${s}/>
+        <rect x="37" y="27" width="16" height="10" rx="2.5" fill="#FFFFFF" ${s}/>
+        <circle cx="43" cy="32" r="1.5" fill="#1C1917"/>
+      </svg>`;
+    }
+
+    function appendTraceRow(idxLabel, tokenLabel, actionText, confPct, nVal, cls = "") {
+      const log = document.getElementById("traceLog");
+      const empty = document.getElementById("traceEmpty");
+      if (empty) empty.remove();
+
+      const row = document.createElement("div");
+      row.className = `trace-row ${cls}`.trim();
+      row.innerHTML =
+        `<div class="trace-row-left">` +
+          `<div class="trace-row-tokline">` +
+            `<span class="trace-idx">${esc(idxLabel)}</span>` +
+            `<span class="trace-tok">${esc(tokenLabel)}</span>` +
+          `</div>` +
+          `<p class="trace-action">${esc(actionText)}</p>` +
+        `</div>` +
+        `<div class="trace-row-right tabular-nums">` +
+          `<div class="trace-conf">${esc(confPct)}%</div>` +
+          `<div class="trace-n">N=${esc(nVal)}</div>` +
+        `</div>`;
+      log.appendChild(row);
+      log.scrollTop = log.scrollHeight;
+    }
+
+    function setUtteranceIdlePrompt() {
+      const strip = document.getElementById("utteranceStrip");
+      strip.innerHTML = `<p class="utterance-placeholder">Pick a scenario or type — press <strong>Stream</strong> or <strong>+1 Word</strong> to evaluate token by token.</p>`;
+    }
+
+    function resetAllUI(clearPresetActive = false) {
+      commitWordIdx = null;
+      committedProduct = null;
+      prevFilters = {};
+      Object.values(rollbackTimers).forEach(clearTimeout);
+      rollbackTimers = {};
+
+      if (clearPresetActive) {
+        document.querySelectorAll(".preset-pill").forEach(b => b.classList.remove("active"));
+      }
+
+      setUtteranceIdlePrompt();
+
+      ["category", "colour", "size", "brand", "max_price"].forEach(k => {
+        document.getElementById(`chip_${k}`).className = "intent-chip";
+        document.getElementById(`val_${k}`).textContent = "—";
+      });
+
+      document.getElementById("nHatNum").textContent = "1,074";
+      document.getElementById("funnelBar").style.width = "100%";
+      document.getElementById("funnelDot").style.left = "calc(100% - 4px)";
+      document.getElementById("funnelCaption").textContent = "System-R marginal estimate · 0 total searches";
+
+      document.getElementById("confNum").textContent = "0%";
+      const confBar = document.getElementById("confBar");
+      confBar.style.width = "0%";
+      confBar.className = "bar-fill";
+
+      document.getElementById("gateStatusWrap").className = "gate-status-inline idle";
+      document.getElementById("gateIconHost").innerHTML = "";
+      document.getElementById("gateStateText").textContent = "Ready";
+
+      const srch = document.getElementById("statSearches");
+      srch.textContent = "0";
+      srch.className = "counter-val tabular-nums";
+      document.getElementById("statWords").textContent = "0";
+      document.getElementById("statSaved").textContent = "0";
+
+      const card = document.getElementById("spotlightCard");
+      card.classList.remove("holding-repair");
+      document.getElementById("waitingView").style.display = "flex";
+      const wBadge = document.getElementById("waitingBadge");
+      wBadge.style.display = "none";
+      wBadge.textContent = "";
+      document.getElementById("waitingCopy").textContent = "Start typing or pick a scenario — the product appears before you finish.";
+      document.getElementById("productView").className = "product-view";
+
+      document.getElementById("traceLog").innerHTML =
+        `<div class="trace-empty" id="traceEmpty">Start streaming or step +1 Word to inspect token-level gate decisions.</div>`;
+    }
+
+    function appendWordToStrip(word, idx1) {
+      const strip = document.getElementById("utteranceStrip");
+      const ph = strip.querySelector(".utterance-placeholder");
+      if (ph) strip.innerHTML = "";
+      strip.querySelectorAll(".u-word.latest").forEach(el => el.classList.remove("latest"));
+
+      const clean = word.toLowerCase().replace(/^[.,?!;]+|[.,?!;]+$/g, "");
+      const span = document.createElement("span");
+      span.dataset.step = String(idx1);
+      span.className = REPAIR_CUES.has(clean) ? "u-word repair latest" : "u-word latest";
+      span.textContent = word;
+      strip.appendChild(span);
+    }
+
+    function markCommitWord(stepIdx) {
+      const strip = document.getElementById("utteranceStrip");
+      const wordEl = strip.querySelector(`.u-word[data-step="${stepIdx}"]`);
+      if (!wordEl) return;
+      wordEl.classList.remove("latest", "repair");
+      wordEl.classList.add("committed-tok");
+      if (!strip.querySelector(".commit-inline-tag")) {
+        const tag = document.createElement("span");
+        tag.className = "commit-inline-tag";
+        tag.textContent = "Committed here";
+        if (wordEl.nextSibling) {
+          strip.insertBefore(tag, wordEl.nextSibling);
+        } else {
+          strip.appendChild(tag);
+        }
+      }
+    }
+
+    function formatSlot(field, val) {
+      return field === "max_price" ? `₹${Number(val).toLocaleString("en-IN")}` : String(val);
+    }
+
+    function updateIntentChips(filters) {
+      ["category", "colour", "size", "brand", "max_price"].forEach(field => {
+        const chip = document.getElementById(`chip_${field}`);
+        const valEl = document.getElementById(`val_${field}`);
+        const nextVal = filters[field];
+        const prevVal = prevFilters[field];
+
+        if (nextVal === undefined || nextVal === null) {
+          if (!rollbackTimers[field]) {
+            chip.className = "intent-chip";
+            valEl.textContent = "—";
+          }
+          return;
+        }
+
+        const nextText = formatSlot(field, nextVal);
+        const prevText = (prevVal !== undefined && prevVal !== null) ? formatSlot(field, prevVal) : null;
+
+        if (prevText !== null && prevText !== nextText) {
+          if (rollbackTimers[field]) clearTimeout(rollbackTimers[field]);
+          chip.className = "intent-chip rollback";
+          valEl.innerHTML = `<del>${esc(prevText)}</del>→ ${esc(nextText)}`;
+          rollbackTimers[field] = setTimeout(() => {
+            delete rollbackTimers[field];
+            chip.className = "intent-chip";
+            valEl.textContent = nextText;
+          }, 2500);
+        } else if (!rollbackTimers[field]) {
+          chip.className = "intent-chip";
+          valEl.textContent = nextText;
+        }
+      });
+
+      prevFilters = Object.assign({}, filters);
+    }
+
+    function renderProduct(product, isEarly, stepIdx) {
+      document.getElementById("waitingView").style.display = "none";
+      const pView = document.getElementById("productView");
+      pView.className = "product-view visible";
+
+      const pill = document.getElementById("productStatusPill");
+      const iconHost = document.getElementById("productStatusIcon");
+      const statusText = document.getElementById("productStatusText");
+
+      if (isEarly) {
+        pill.className = "status-pill";
+        iconHost.innerHTML = ICON_CHECK_LG;
+        statusText.textContent = `Committed at word ${stepIdx} · 0 words early`;
+      } else {
+        pill.className = "status-pill";
+        iconHost.innerHTML = ICON_CHECK_LG;
+        statusText.textContent = "Verified at finish";
+      }
+
+      document.getElementById("productSku").textContent = product.product_id;
+      document.getElementById("productBrand").textContent = String(product.brand || "").toUpperCase();
+      document.getElementById("productTitle").textContent = product.title;
+      document.getElementById("productPrice").textContent = `₹${Number(product.price).toLocaleString("en-IN")}`;
+
+      const hex = COLOUR_HEX[String(product.colour || "").toLowerCase()] || "#6B7280";
+      document.getElementById("productSvgHost").innerHTML = categorySilhouetteSvg(product.category, hex);
+      document.getElementById("visualSwatch").style.background = hex;
+      document.getElementById("specColourDot").style.background = hex;
+
+      const colName = String(product.colour || "");
+      document.getElementById("specColourText").textContent = colName
+        ? colName.charAt(0).toUpperCase() + colName.slice(1)
+        : "—";
+
+      const sizePill = document.getElementById("specSizePill");
+      if (product.size) {
+        sizePill.style.display = "inline-flex";
+        sizePill.textContent = `Size ${product.size}`;
+      } else {
+        sizePill.style.display = "none";
+      }
+
+      document.getElementById("productDesc").textContent = product.description || "";
+    }
+
+    function handleObserve(data) {
+      const stepIdx = (data.words_so_far || []).length;
+      const nHat = Number(data.n_hat || 0);
+      const nHatDisp = nHat >= 100
+        ? Math.round(nHat).toLocaleString("en-IN")
+        : nHat.toFixed(2).replace(/\.00$/, "");
+      const confPct = Math.min(100, Math.round(Number(data.confidence || 0) * 100));
+      const searches = Number(data.searches || 0);
+
+      updateIntentChips(data.filters || {});
+
+      document.getElementById("nHatNum").textContent = nHatDisp;
+      const funnelPct = nHat <= 0
+        ? 0
+        : Math.max(2, Math.min(100, (Math.log10(nHat + 1) / LOG_1075) * 100));
+      document.getElementById("funnelBar").style.width = `${funnelPct.toFixed(1)}%`;
+      document.getElementById("funnelDot").style.left = `calc(${funnelPct.toFixed(1)}% - ${funnelPct > 5 ? 4 : 0}px)`;
+      document.getElementById("funnelCaption").textContent =
+        `System-R marginal estimate · ${searches} total ${searches === 1 ? "search" : "searches"}`;
+
+      document.getElementById("confNum").textContent = `${confPct}%`;
+      const confBar = document.getElementById("confBar");
+      confBar.style.width = `${confPct}%`;
+      confBar.className = confPct >= 92 ? "bar-fill passed" : "bar-fill";
+
+      if (data.commit && data.product) {
+        commitWordIdx = stepIdx;
+        committedProduct = data.product;
+        markCommitWord(stepIdx);
+        renderProduct(data.product, true, stepIdx);
+      }
+
+      const gWrap = document.getElementById("gateStatusWrap");
+      const gIcon = document.getElementById("gateIconHost");
+      const gText = document.getElementById("gateStateText");
+      const card = document.getElementById("spotlightCard");
+      const waitCopy = document.getElementById("waitingCopy");
+
+      if (commitWordIdx !== null) {
+        gWrap.className = "gate-status-inline committed";
+        gIcon.innerHTML = ICON_CHECK_SM;
+        gText.textContent = "Gate Passed";
+        card.classList.remove("holding-repair");
+
+        const earlyCount = Math.max(0, stepIdx - commitWordIdx);
+        document.getElementById("productStatusText").textContent =
+          `Committed at word ${commitWordIdx} · ${earlyCount} ${earlyCount === 1 ? "word" : "words"} early`;
+        document.getElementById("statSaved").textContent = String(earlyCount);
+      } else if (data.in_corr) {
+        gWrap.className = "gate-status-inline hold";
+        gIcon.innerHTML = ICON_CLOCK_SM;
+        gText.textContent = "Holding Repair";
+        card.classList.add("holding-repair");
+        waitCopy.textContent = "Holding surface — shopper is revising request";
+        document.getElementById("statSaved").textContent = "0";
+      } else if (stepIdx >= 1) {
+        gWrap.className = "gate-status-inline";
+        gIcon.innerHTML = ICON_CLOCK_SM;
+        gText.textContent = "Evaluating";
+        card.classList.remove("holding-repair");
+        waitCopy.textContent = "Start typing or pick a scenario — the product appears before you finish.";
+        document.getElementById("statSaved").textContent = "0";
+      } else {
+        gWrap.className = "gate-status-inline idle";
+        gIcon.innerHTML = "";
+        gText.textContent = "Ready";
+        card.classList.remove("holding-repair");
+        waitCopy.textContent = "Start typing or pick a scenario — the product appears before you finish.";
+        document.getElementById("statSaved").textContent = "0";
+      }
+
+      const srch = document.getElementById("statSearches");
+      srch.textContent = String(searches);
+      srch.className = (commitWordIdx !== null && searches <= 1) ? "counter-val emerald tabular-nums" : "counter-val tabular-nums";
+      document.getElementById("statWords").textContent = String(stepIdx);
+
+      if (data.commit && data.product) {
+        appendTraceRow(`#${stepIdx}`, data.word, `EV gate passed -> Search #${searches} -> Commit ${data.commit}`, confPct, nHatDisp, "commit");
+      } else if (data.in_corr) {
+        appendTraceRow(`#${stepIdx}`, data.word, "Repair signal active -> gate held", confPct, nHatDisp, "hold");
+      } else if (data.ready_at === stepIdx) {
+        appendTraceRow(`#${stepIdx}`, data.word, "Survival clock armed -> verifying next clean token", confPct, nHatDisp);
+      } else {
+        appendTraceRow(`#${stepIdx}`, data.word, "System-R marginal update (0 searches added)", confPct, nHatDisp);
+      }
+    }
+
+    function handleFinish(data) {
+      setLiveStreaming(false);
+      const totalSearches = Number(data.total_searches || 0);
+      updateIntentChips(data.filters || {});
+
+      const srch = document.getElementById("statSearches");
+      srch.textContent = String(totalSearches);
+      srch.className = (totalSearches <= 1 && data.product) ? "counter-val emerald tabular-nums" : "counter-val tabular-nums";
+      document.getElementById("funnelCaption").textContent =
+        `System-R marginal estimate · ${totalSearches} total ${totalSearches === 1 ? "search" : "searches"}`;
+
+      const gWrap = document.getElementById("gateStatusWrap");
+      const gIcon = document.getElementById("gateIconHost");
+      const gText = document.getElementById("gateStateText");
+
+      if (data.final_pid && data.product) {
+        if (!committedProduct) {
+          committedProduct = data.product;
+          renderProduct(data.product, false, 0);
+          gWrap.className = "gate-status-inline committed";
+          gIcon.innerHTML = ICON_CHECK_SM;
+          gText.textContent = "Verified";
+        }
+        appendTraceRow("end", "finish()", `Verified SKU ${data.final_pid}`, document.getElementById("confNum").textContent.replace("%", ""), document.getElementById("nHatNum").textContent, "commit");
+      } else {
+        document.getElementById("waitingView").style.display = "flex";
+        document.getElementById("productView").className = "product-view";
+        document.getElementById("spotlightCard").classList.add("holding-repair");
+        const wBadge = document.getElementById("waitingBadge");
+        wBadge.style.display = "inline-flex";
+        wBadge.className = "status-pill finish-mode";
+        wBadge.textContent = "No exact match in store";
+        document.getElementById("waitingCopy").textContent = "No product in the 1,074-item catalogue satisfies all extracted constraints.";
+        gWrap.className = "gate-status-inline nomatch";
+        gIcon.innerHTML = ICON_ALERT_SM;
+        gText.textContent = "No Match";
+        appendTraceRow("end", "finish()", "Strict match returned none", document.getElementById("confNum").textContent.replace("%", ""), document.getElementById("nHatNum").textContent, "hold");
+      }
+    }
+
+    function prepareFromInputIfNeeded() {
+      const rawTokens = queryInput.value.trim().split(/\s+/).filter(Boolean);
+      if (!rawTokens.length) return false;
+      const sameTokens = rawTokens.length === streamWords.length &&
+        rawTokens.every((w, i) => streamWords[i] === w);
+      if (!sameTokens || finishedSent) {
+        streamWords = rawTokens;
+        cursorIdx = 0;
+        finishedSent = false;
+        resetAllUI(false);
+        sendWS({ command: "reset" });
+      }
+      return true;
+    }
+
+    function startAutoStream(fromZero = false) {
+      clearTimer();
+      stopMic();
+      if (!queryInput.value.trim()) {
+        selectPreset(0);
+        return;
+      }
+      if (fromZero) {
+        streamWords = queryInput.value.trim().split(/\s+/).filter(Boolean);
+        cursorIdx = 0;
+        finishedSent = false;
+        resetAllUI(false);
+        sendWS({ command: "reset" });
+      } else {
+        prepareFromInputIfNeeded();
+      }
+      mode = "stream";
+      typedWordsSent = [];
+      setLiveStreaming(true);
+
+      streamTimer = setInterval(() => {
+        if (cursorIdx >= streamWords.length) {
+          clearTimer();
+          if (!finishedSent) {
+            finishedSent = true;
+            sendWS({ command: "finish" });
+          }
+          return;
+        }
+        const w = streamWords[cursorIdx];
+        cursorIdx += 1;
+        appendWordToStrip(w, cursorIdx);
+        sendWS({ command: "observe", word: w });
+      }, speedMs);
+    }
+
+    function selectPreset(idx) {
+      clearTimer();
+      stopMic();
+      document.querySelectorAll(".preset-pill").forEach(b => {
+        b.classList.toggle("active", Number(b.dataset.idx) === idx);
+      });
+      queryInput.value = SCENARIOS[idx];
+      startAutoStream(true);
+    }
+
+    document.getElementById("streamBtn").onclick = () => {
+      if (cursorIdx === 0 || finishedSent || mode === "typing") {
+        startAutoStream(true);
+      } else {
+        startAutoStream(false);
+      }
+    };
+
+    document.getElementById("stepBtn").onclick = () => {
+      clearTimer();
+      stopMic();
+      if (!queryInput.value.trim()) {
+        queryInput.value = SCENARIOS[0];
+        document.querySelector('.preset-pill[data-idx="0"]').classList.add("active");
+      }
+      prepareFromInputIfNeeded();
+      mode = "step";
+      typedWordsSent = [];
+
+      if (cursorIdx < streamWords.length) {
+        const w = streamWords[cursorIdx];
+        cursorIdx += 1;
+        appendWordToStrip(w, cursorIdx);
+        sendWS({ command: "observe", word: w });
+      } else if (!finishedSent && streamWords.length > 0) {
+        finishedSent = true;
+        sendWS({ command: "finish" });
+      }
+    };
+
+    function fullReset() {
+      clearTimer();
+      stopMic();
+      queryInput.value = "";
+      streamWords = [];
+      cursorIdx = 0;
+      typedWordsSent = [];
+      finishedSent = false;
+      mode = "idle";
+      resetAllUI(true);
+      sendWS({ command: "reset" });
+    }
+
+    document.getElementById("resetBtn").onclick = fullReset;
+
+    document.querySelectorAll(".cadence-btn").forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll(".cadence-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        speedMs = Number(btn.dataset.ms);
+        if (mode === "stream" && streamTimer && !finishedSent) {
+          startAutoStream(false);
+        }
+      };
+    });
+
+    // Live Typing Input
+    queryInput.addEventListener("input", () => {
+      clearTimer();
+      stopMic();
+      document.querySelectorAll(".preset-pill").forEach(b => b.classList.remove("active"));
+      const raw = queryInput.value;
+      const trimmed = raw.trim();
+      if (!trimmed) {
+        typedWordsSent = [];
+        streamWords = [];
+        cursorIdx = 0;
+        finishedSent = false;
+        mode = "idle";
+        resetAllUI(true);
+        sendWS({ command: "reset" });
+        return;
+      }
+
+      const endsSpace = /\s$/.test(raw);
+      const parts = trimmed.split(/\s+/).filter(Boolean);
+      const completed = endsSpace ? parts : parts.slice(0, -1);
+
+      const prefixMatches = completed.length >= typedWordsSent.length &&
+        typedWordsSent.every((w, i) => completed[i] === w);
+
+      const isBulkPaste = (completed.length - typedWordsSent.length) > 2;
+      if (isBulkPaste) {
+        mode = "idle";
+        typedWordsSent = [];
+        streamWords = parts;
+        cursorIdx = 0;
+        finishedSent = false;
+        resetAllUI(false);
+        sendWS({ command: "reset" });
+        return;
+      }
+
+      if (!prefixMatches) {
+        mode = "typing";
+        finishedSent = false;
+        resetAllUI(false);
+        sendWS({ command: "reset" });
+        typedWordsSent = [];
+        for (const w of completed) {
+          typedWordsSent.push(w);
+          appendWordToStrip(w, typedWordsSent.length);
+          sendWS({ command: "observe", word: w });
+        }
+        streamWords = parts;
+        cursorIdx = typedWordsSent.length;
+        return;
+      }
+
+      if (completed.length > typedWordsSent.length) {
+        if (mode !== "typing" || finishedSent) {
+          mode = "typing";
+          finishedSent = false;
+          resetAllUI(false);
+          sendWS({ command: "reset" });
+        }
+        for (let i = typedWordsSent.length; i < completed.length; i++) {
+          const w = completed[i];
+          typedWordsSent.push(w);
+          appendWordToStrip(w, typedWordsSent.length);
+          sendWS({ command: "observe", word: w });
+        }
+        streamWords = parts;
+        cursorIdx = typedWordsSent.length;
+      }
+    });
+
+    queryInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        const trimmed = queryInput.value.trim();
+        if (!trimmed) return;
+        const allParts = trimmed.split(/\s+/).filter(Boolean);
+        if (mode === "typing" && typedWordsSent.length > 0 && !finishedSent) {
+          for (let i = typedWordsSent.length; i < allParts.length; i++) {
+            const w = allParts[i];
+            typedWordsSent.push(w);
+            appendWordToStrip(w, typedWordsSent.length);
+            sendWS({ command: "observe", word: w });
+          }
+          streamWords = allParts;
+          cursorIdx = typedWordsSent.length;
+          finishedSent = true;
+          sendWS({ command: "finish" });
+        } else {
+          startAutoStream(true);
+        }
+      }
+    });
+
+    // Live Web Speech API Integration with Interim Revision Replay
+    const micBtn = document.getElementById("micBtn");
+    const micLabel = document.getElementById("micLabel");
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+    if (SpeechRecognition) {
+      const recognition = new SpeechRecognition();
+      recognition.continuous = true;
+      recognition.interimResults = true;
+      recognition.lang = "en-IN";
+
+      window._stopMicSession = () => {
+        if (isRecording) {
+          recognition.stop();
+          isRecording = false;
+          micBtn.classList.remove("listening");
+          micLabel.textContent = "Mic";
+        }
+      };
+
+      micBtn.onclick = () => {
+        clearTimer();
+        if (!isRecording) {
+          sentSpeechWords = [];
+          typedWordsSent = [];
+          streamWords = [];
+          cursorIdx = 0;
+          queryInput.value = "";
+          mode = "mic";
+          finishedSent = false;
+          resetAllUI(true);
+          sendWS({ command: "reset" });
+          recognition.start();
+          isRecording = true;
+          micBtn.classList.add("listening");
+          micLabel.textContent = "Listening";
+        } else {
+          recognition.stop();
+          isRecording = false;
+          micBtn.classList.remove("listening");
+          micLabel.textContent = "Mic";
+          if (!finishedSent) {
+            finishedSent = true;
+            sendWS({ command: "finish" });
+          }
+        }
+      };
+
+      recognition.onresult = (event) => {
+        const transcript = Array.from(event.results)
+          .map(r => r[0].transcript)
+          .join(" ");
+        queryInput.value = transcript;
+        const words = transcript.trim().split(/\s+/).filter(Boolean);
+
+        const prefixMatches = words.length >= sentSpeechWords.length &&
+          sentSpeechWords.every((w, i) => words[i] === w);
+
+        if (!prefixMatches) {
+          finishedSent = false;
+          resetAllUI(false);
+          sendWS({ command: "reset" });
+          sentSpeechWords = [];
+          for (const w of words) {
+            sentSpeechWords.push(w);
+            appendWordToStrip(w, sentSpeechWords.length);
+            sendWS({ command: "observe", word: w });
+          }
+          streamWords = words;
+          cursorIdx = sentSpeechWords.length;
+          return;
+        }
+
+        if (words.length > sentSpeechWords.length) {
+          for (let i = sentSpeechWords.length; i < words.length; i++) {
+            const w = words[i];
+            sentSpeechWords.push(w);
+            appendWordToStrip(w, sentSpeechWords.length);
+            sendWS({ command: "observe", word: w });
+          }
+          streamWords = words;
+          cursorIdx = sentSpeechWords.length;
+        }
+      };
+
+      recognition.onerror = () => {
+        if (isRecording) {
+          isRecording = false;
+          micBtn.classList.remove("listening");
+          micLabel.textContent = "Mic";
+        }
+      };
+
+      recognition.onend = () => {
+        if (isRecording) {
+          isRecording = false;
+          micBtn.classList.remove("listening");
+          micLabel.textContent = "Mic";
+          if (!finishedSent && sentSpeechWords.length > 0) {
+            finishedSent = true;
+            sendWS({ command: "finish" });
+          }
+        }
+      };
+    } else {
+      micBtn.disabled = true;
+      micBtn.title = "Web Speech API is supported in Chrome / Edge";
+    }
+
+    connectWS();
+  </script>
+</body>
+</html>

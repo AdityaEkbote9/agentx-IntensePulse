@@ -1,0 +1,16 @@
+
+IIT Bombay Techfest 2026–27 · AgentX Challenge 1
+# IntentPulse: Knowing When to Commit in Anticipatory Commerce
+
+
+**The problem.** People shopping by chat or voice rarely speak in neat queries. They add details word by word, mix Hindi with English, and change their minds mid-sentence: *"Strydo slides in navy, under 1500, no, change that to Urbanyx."* Waiting until the last word feels slow. Guessing too early is worse: showing the wrong item breaks trust, and the scorer deducts **−1.00** per wrong commit while rewarding earliness by at most **+0.60**.
+
+**How IntentPulse works.** IntentPulse sits as a fast decision layer in front of catalogue search. It never tries to guess the next word; it decides when the words already spoken are enough to act safely.
+
+1. **Read every word cleanly.** On each word, a lightweight parser updates five filters—category, colour, size, brand, and max price—so the latest recognized, non-negated value updates its slot. It handles English and Hinglish (*"saadhe teen hazaar"*, *"1500 tak"*, *"34 kamar"*), fixes common typos, and skips negated terms (*"not black"*).
+2. **Estimate matches before searching.** Searching on every word wastes budget, while storing the catalogue locally breaks store isolation. Instead, IntentPulse uses simple per-category stats—how many brands, colours, sizes, and price levels exist, with zero product IDs stored—to estimate how many items still fit. On `dev.jsonl`, whenever that estimate drops to **0.5 or below**, the match is already unique **94.6%** of the time (459/485 prefixes) before spending a single search.
+3. **Wait through traps, then commit once.** From the scoring math, early commitment only beats waiting at high certainty, so IntentPulse applies a fixed **0.92** confidence threshold. It pauses on unfinished phrases and repair words (*"no"*, *"sorry"*, *"nahi"*), locking commits until an existing filter actually updates. Once clear, one search confirms a single match. If a search returns fewer than 25 items, we already hold the full list—so stricter filters added later are checked in memory at zero search cost.
+
+**Results.** On the 300-request development benchmark (`evaluate.py`), IntentPulse scores **45.3** vs. the baseline's **20.0**: **100% accuracy (300/300)**, **0 wrong commits**, all five filters exact, **8.8% earliness** (1.25 words early), and **1.01 searches/request** (baseline 1.53). Every request type hits 100% with zero wrong commits—plain (45.4), corrections (46.6), late constraints (43.2), and Hinglish (45.9). Without our safety gate, immediate committing drops to **30.1** (21 wrong). A one-search cap (`MAX_WASTED_SEARCHES=0`) scores **44.7** with **0.00 wasted searches**, and an internal 200-query synthetic test scores **46.5** (baseline 9.4), backed by 18 automated safety tests.
+
+**Speed, demo, and limits.** Pure standard-library Python with no LLM or external API calls: measured at **0.56 ms/word** (**0.95 ms** p95) and **₹0** inference cost, plus a live browser voice demo decoupled behind the `tools.search` adapter boundary (`search.py` locally, with external catalogue backends kept separate from this Round 1 kit). Unfamiliar slang waits rather than guesses, and a revision spoken after an early commit remains an inherent limit.

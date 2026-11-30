@@ -1,0 +1,5 @@
+
+# Optional: only required to run the live web/voice demo (server.py)
+# Core agent.py and evaluate.py use Python 3.9+ standard library only.
+fastapi
+uvicorn
